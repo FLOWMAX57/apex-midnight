@@ -1,0 +1,17 @@
+# Dependencies
+node_modules/
+dist/
+dist-ssr/
+
+# Capacitor generated native folders (built via GitHub Actions or locally)
+android/
+ios/
+
+# Logs & OS files
+*.log
+.DS_Store
+Thumbs.db
+.env.local
+.env.*.local
+.vscode/
+.idea/

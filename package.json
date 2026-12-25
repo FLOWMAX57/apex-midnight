@@ -1,0 +1,21 @@
+{
+  "name": "apex-midnight",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "APEX MIDNIGHT — Realistic 3D Night Street Racing & Drift Game",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0 --port 5173",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 0.0.0.0 --port 4173",
+    "cap:sync": "npx cap sync android"
+  },
+  "dependencies": {
+    "three": "^0.172.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.172.0",
+    "typescript": "^5.7.3",
+    "vite": "^6.0.7"
+  }
+}

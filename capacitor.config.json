@@ -1,0 +1,11 @@
+{
+  "appId": "com.flowmax57.apexmidnight",
+  "appName": "Apex Midnight",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "backgroundColor": "#0e0d10"
+  }
+}
