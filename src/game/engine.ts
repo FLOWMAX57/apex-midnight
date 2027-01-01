@@ -75,7 +75,10 @@ export class GameEngine {
   private lapBannerText: string | null = null;
   private lapBannerTimer = 0;
   private cameraMode = 0; // 0 chase, 1 close low, 2 hood
-  private menuOrbitAngle = 0.65;
+  private menuOrbitAngle = 2.45;
+  private menuOrbitPause = 0;
+  private isDraggingOrbit = false;
+  private lastPointerX = 0;
   private shakeIntensity = 0;
   private camPosSmooth = new THREE.Vector3();
   private camLookSmooth = new THREE.Vector3();
@@ -431,19 +434,25 @@ export class GameEngine {
   private updateCamera(dt: number): void {
     if (this.mode === 'menu' || this.mode === 'garage') {
       const targetPos = this.showroomRig.root.position;
-      this.menuOrbitAngle += dt * (this.mode === 'garage' ? 0.24 : 0.19);
-      const dist = this.mode === 'garage' ? 6.4 : 7.8;
-      const height = this.mode === 'garage' ? 2.15 : 2.55;
-      const lookOffset = this.mode === 'garage' ? 0.85 : 0.0;
+      if (!this.isDraggingOrbit) {
+        if (this.menuOrbitPause > 0) {
+          this.menuOrbitPause -= dt;
+        } else {
+          this.menuOrbitAngle += dt * (this.mode === 'garage' ? 0.2 : 0.16);
+        }
+      }
+      const dist = this.mode === 'garage' ? 5.65 : 7.0;
+      const height = this.mode === 'garage' ? 1.82 : 2.25;
+      const lookOffset = this.mode === 'garage' ? 0.72 : 0.0;
 
       const camX = targetPos.x + Math.sin(this.menuOrbitAngle) * dist;
       const camZ = targetPos.z + Math.cos(this.menuOrbitAngle) * dist;
       const desiredPos = new THREE.Vector3(camX, targetPos.y + height, camZ);
-      const desiredLook = new THREE.Vector3(targetPos.x + lookOffset, targetPos.y + 0.78, targetPos.z);
+      const desiredLook = new THREE.Vector3(targetPos.x + lookOffset, targetPos.y + 0.68, targetPos.z);
 
-      this.camera.position.lerp(desiredPos, Math.min(1, dt * 3.5));
+      this.camera.position.lerp(desiredPos, Math.min(1, dt * (this.isDraggingOrbit ? 14 : 4.2)));
       this.camera.lookAt(desiredLook);
-      this.camera.fov = THREE.MathUtils.lerp(this.camera.fov, 50, Math.min(1, dt * 4));
+      this.camera.fov = THREE.MathUtils.lerp(this.camera.fov, 46, Math.min(1, dt * 4));
       this.camera.updateProjectionMatrix();
       this.updateLeapfrogLights(targetPos);
       return;
@@ -698,10 +707,33 @@ export class GameEngine {
     this.keys.delete(e.code);
   };
 
+  private handlePointerDown = (e: PointerEvent): void => {
+    if (this.mode !== 'menu' && this.mode !== 'garage') return;
+    this.isDraggingOrbit = true;
+    this.lastPointerX = e.clientX;
+    this.menuOrbitPause = 2.6;
+  };
+
+  private handlePointerMove = (e: PointerEvent): void => {
+    if (!this.isDraggingOrbit) return;
+    const dx = e.clientX - this.lastPointerX;
+    this.lastPointerX = e.clientX;
+    this.menuOrbitAngle -= dx * 0.0085;
+    this.menuOrbitPause = 2.6;
+  };
+
+  private handlePointerUp = (): void => {
+    this.isDraggingOrbit = false;
+  };
+
   private bindEvents(): void {
     window.addEventListener('resize', this.handleResize);
     window.addEventListener('keydown', this.handleKeyDown, { passive: false });
     window.addEventListener('keyup', this.handleKeyUp);
+    this.renderer.domElement.addEventListener('pointerdown', this.handlePointerDown);
+    window.addEventListener('pointermove', this.handlePointerMove);
+    window.addEventListener('pointerup', this.handlePointerUp);
+    window.addEventListener('pointercancel', this.handlePointerUp);
   }
 
   public dispose(): void {
@@ -710,6 +742,10 @@ export class GameEngine {
     window.removeEventListener('resize', this.handleResize);
     window.removeEventListener('keydown', this.handleKeyDown);
     window.removeEventListener('keyup', this.handleKeyUp);
+    this.renderer.domElement.removeEventListener('pointerdown', this.handlePointerDown);
+    window.removeEventListener('pointermove', this.handlePointerMove);
+    window.removeEventListener('pointerup', this.handlePointerUp);
+    window.removeEventListener('pointercancel', this.handlePointerUp);
     this.sound.update(false, 0, 1, 0, 0, false);
     this.renderer.dispose();
     if (this.renderer.domElement.parentNode === this.container) {

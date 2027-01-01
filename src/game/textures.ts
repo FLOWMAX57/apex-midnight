@@ -499,3 +499,96 @@ export function createNightSkyDome(): THREE.Mesh {
   });
   return new THREE.Mesh(skyGeo, skyMat);
 }
+
+let cachedCarbonTex: THREE.CanvasTexture | null = null;
+export function createCarbonTexture(): THREE.CanvasTexture {
+  if (cachedCarbonTex) return cachedCarbonTex;
+  const [canvas, ctx] = makeCanvas(64, 64);
+  ctx.fillStyle = '#121316';
+  ctx.fillRect(0, 0, 64, 64);
+
+  // Diagonal 2x2 twill carbon weave
+  for (let y = 0; y < 64; y += 8) {
+    for (let x = 0; x < 64; x += 8) {
+      const parity = ((x / 8) + (y / 8)) % 2 === 0;
+      const g = ctx.createLinearGradient(x, y, x + 8, y + 8);
+      if (parity) {
+        g.addColorStop(0, '#2c2f36');
+        g.addColorStop(0.5, '#191b20');
+        g.addColorStop(1, '#0d0e11');
+      } else {
+        g.addColorStop(0, '#181a1f');
+        g.addColorStop(0.5, '#343840');
+        g.addColorStop(1, '#121316');
+      }
+      ctx.fillStyle = g;
+      ctx.fillRect(x, y, 8, 8);
+    }
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(8, 8);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  cachedCarbonTex = tex;
+  return tex;
+}
+
+let cachedGrilleTex: THREE.CanvasTexture | null = null;
+export function createGrilleMeshTexture(): THREE.CanvasTexture {
+  if (cachedGrilleTex) return cachedGrilleTex;
+  const [canvas, ctx] = makeCanvas(128, 64);
+  ctx.fillStyle = '#08080a';
+  ctx.fillRect(0, 0, 128, 64);
+  ctx.strokeStyle = '#2b2d33';
+  ctx.lineWidth = 2;
+  const dx = 12;
+  const dy = 10;
+  for (let y = -10; y < 80; y += dy) {
+    for (let x = -12; x < 140; x += dx) {
+      const ox = (Math.floor(y / dy) % 2) * (dx / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + ox, y);
+      ctx.lineTo(x + ox + dx / 2, y + dy / 2);
+      ctx.lineTo(x + ox, y + dy);
+      ctx.lineTo(x + ox - dx / 2, y + dy / 2);
+      ctx.closePath();
+      ctx.stroke();
+    }
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(3, 1.5);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  cachedGrilleTex = tex;
+  return tex;
+}
+
+export function createPlateTexture(text: string): THREE.CanvasTexture {
+  const [canvas, ctx] = makeCanvas(256, 72);
+  ctx.fillStyle = '#ece6da';
+  ctx.fillRect(0, 0, 256, 72);
+  ctx.strokeStyle = '#18181b';
+  ctx.lineWidth = 6;
+  ctx.strokeRect(3, 3, 250, 66);
+
+  // Amber side badge stripe
+  ctx.fillStyle = '#d98a29';
+  ctx.fillRect(6, 6, 26, 60);
+  ctx.fillStyle = '#141210';
+  ctx.font = 'bold 14px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('APX', 19, 41);
+
+  // Plate text
+  ctx.fillStyle = '#141418';
+  ctx.font = 'bold 38px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(text, 142, 50);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
