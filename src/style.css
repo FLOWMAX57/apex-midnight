@@ -964,3 +964,407 @@ body {
     height: 56px;
   }
 }
+
+/* ===================== OPEN WORLD SIMULATOR UI ===================== */
+#ow-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  display: none;
+}
+
+#ow-canvas canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.ow-hud {
+  flex-direction: column;
+  justify-content: space-between;
+  padding: max(12px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right))
+    max(12px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  direction: ltr;
+}
+
+.ow-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  width: 100%;
+  gap: 12px;
+}
+
+.ow-left-cluster {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.ow-map-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+/* Circular GPS Minimap (matching reference Photo 1!) */
+.ow-minimap-circle {
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 255, 255, 0.72);
+  background: rgba(16, 20, 26, 0.82);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+  cursor: pointer;
+  pointer-events: auto;
+  flex-shrink: 0;
+}
+
+#ow-minimap-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.ow-tool-col {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ow-chip-pill {
+  background: rgba(14, 16, 20, 0.76);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: var(--ivory);
+  border-radius: 8px;
+  padding: 5px 10px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  direction: rtl;
+}
+
+.ow-right-cluster {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.ow-money-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ow-money-badge {
+  background: rgba(14, 18, 16, 0.8);
+  border: 1px solid rgba(112, 224, 112, 0.4);
+  color: #a9f28b;
+  font-family: var(--font-num);
+  font-size: 1.25rem;
+  font-weight: 700;
+  padding: 4px 12px;
+  border-radius: 8px;
+  backdrop-filter: blur(8px);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Car Damage Wireframe Widget (matching reference Photo 1!) */
+.ow-damage-card {
+  background: rgba(14, 16, 20, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 10px;
+  padding: 6px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  backdrop-filter: blur(8px);
+  pointer-events: auto;
+}
+
+.ow-repair-btn {
+  background: #f0b429;
+  color: #16120c;
+  border: none;
+  border-radius: 5px;
+  font-family: var(--font-num);
+  font-weight: 700;
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  padding: 2px 8px;
+  cursor: pointer;
+}
+
+.ow-vitals-mini {
+  display: flex;
+  gap: 6px;
+  font-family: var(--font-num);
+  font-size: 0.75rem;
+  font-weight: 700;
+  background: rgba(14, 16, 20, 0.72);
+  padding: 3px 9px;
+  border-radius: 7px;
+  color: var(--ivory);
+}
+
+.ow-center-prompt {
+  position: absolute;
+  bottom: 92px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  direction: rtl;
+}
+
+.ow-action-btn {
+  pointer-events: auto;
+  background: rgba(240, 164, 59, 0.94);
+  color: #14100c;
+  border: none;
+  border-radius: 99px;
+  padding: 9px 22px;
+  font-family: var(--font-ar);
+  font-weight: 800;
+  font-size: 0.95rem;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  cursor: pointer;
+}
+
+.ow-toast {
+  position: fixed;
+  top: 74px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(14, 16, 22, 0.9);
+  border: 1px solid rgba(240, 164, 59, 0.55);
+  color: var(--ivory);
+  padding: 8px 20px;
+  border-radius: 99px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  z-index: 30;
+  pointer-events: none;
+  white-space: nowrap;
+  direction: rtl;
+}
+
+/* Bottom-center Speed / Gear / Nitro strip (matching Photo 1!) */
+.ow-bottom {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  width: 100%;
+  pointer-events: none;
+}
+
+.ow-speed-strip {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: rgba(16, 18, 22, 0.68);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 12px;
+  padding: 6px 16px;
+  backdrop-filter: blur(8px);
+}
+
+.ow-speed-val {
+  font-family: var(--font-num);
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1;
+  color: #fff;
+  min-width: 52px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.ow-gear-box {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-num);
+  font-weight: 700;
+  font-size: 1.15rem;
+  color: var(--amber-bright);
+}
+
+.ow-mini-btn {
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  border-radius: 6px;
+  padding: 2px 7px;
+  font-family: var(--font-num);
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ow-bar-mini {
+  width: 68px;
+  height: 7px;
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 99px;
+  overflow: hidden;
+}
+
+.ow-bar-mini > div {
+  height: 100%;
+  background: linear-gradient(90deg, #32b8a8, #70f0d8);
+}
+
+.ow-bar-mini.fuel > div {
+  background: linear-gradient(90deg, #e07b28, #f8c652);
+}
+
+/* Open World Drawers (World Map, Missions, Vehicle Shop, Settings) */
+.ow-drawer {
+  width: min(740px, 95vw);
+  max-height: 86dvh;
+  overflow-y: auto;
+  background: rgba(14, 15, 20, 0.94);
+  border: 1px solid rgba(245, 224, 188, 0.2);
+  border-radius: 16px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  direction: rtl;
+  box-shadow: 0 28px 68px rgba(0, 0, 0, 0.7);
+}
+
+.ow-drawer-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  padding-bottom: 10px;
+}
+
+.ow-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
+}
+
+.ow-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 10px;
+}
+
+.ow-card {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ow-card.active {
+  border-color: var(--amber);
+  background: rgba(240, 164, 59, 0.12);
+}
+
+.ow-card h3 {
+  font-size: 0.98rem;
+  font-weight: 800;
+}
+
+.ow-card p {
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.ow-card-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  flex-wrap: wrap;
+}
+
+/* Virtual Joystick */
+.ow-joystick-base {
+  pointer-events: auto;
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.32);
+  background: rgba(16, 18, 22, 0.48);
+  position: relative;
+  touch-action: none;
+}
+
+.ow-joystick-knob {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(240, 164, 59, 0.78);
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+/* Interior room overlay controls */
+.ow-interior-bar {
+  position: absolute;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 10px;
+  pointer-events: auto;
+  direction: rtl;
+}
+
+/* World Map interactive visual canvas */
+.ow-world-map-box {
+  position: relative;
+  width: 100%;
+  height: 210px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #1b3447 0%, #244759 48%, #223542 100%);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  overflow: hidden;
+}
+
+.ow-map-node {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  padding: 6px 12px;
+  border-radius: 99px;
+  border: 2px solid var(--amber);
+  background: rgba(14, 16, 22, 0.88);
+  color: #fff;
+  font-size: 0.78rem;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.ow-map-node.current {
+  background: var(--amber);
+  color: #14100c;
+}
+

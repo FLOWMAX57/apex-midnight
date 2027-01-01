@@ -9,6 +9,7 @@ import {
   RimStyle,
 } from './game/config';
 import { GameEngine, GameMode, HudSnapshot } from './game/engine';
+import { mountOpenWorldUI } from './openWorldUI';
 
 function formatTime(sec: number): string {
   if (!Number.isFinite(sec) || sec < 0) return '--:--.--';
@@ -48,17 +49,18 @@ uiRoot.innerHTML = `
 
     <div class="menu-hero interactive">
       <h1 class="menu-title">APEX<span>MIDNIGHT</span></h1>
-      <p class="menu-subtitle">سباق الشوارع الليلي بأضواء دافئة وتفحيط واقعي</p>
+      <p class="menu-subtitle">عالم مفتوح متعدد الدول + سباق الشوارع الليلي 3D</p>
 
       <div class="lap-selector">
-        <span class="lap-label">عدد اللفات:</span>
+        <span class="lap-label">عدد اللفات (للحلبة):</span>
         <button class="chip-btn" data-laps="2">2</button>
         <button class="chip-btn active" data-laps="3">3</button>
         <button class="chip-btn" data-laps="5">5</button>
       </div>
 
       <div class="menu-actions">
-        <button id="btn-start-race" class="btn-primary">ابدأ السباق</button>
+        <button id="btn-open-world" class="btn-primary">العالم المفتوح</button>
+        <button id="btn-start-race" class="btn-secondary">سباق الحلبة الليلي</button>
         <button id="btn-open-garage" class="btn-secondary">المرآب والتعديل</button>
       </div>
     </div>
@@ -575,4 +577,21 @@ bindTouchBtn('tb-nitro', 'nitro');
 
 renderGarageUI();
 
-window.addEventListener('beforeunload', () => engine.dispose());
+const openWorld = mountOpenWorldUI(() => {
+  container.style.display = 'block';
+  elMenu.classList.remove('hidden');
+  engine.returnToMenu();
+});
+
+document.getElementById('btn-open-world')!.addEventListener('click', () => {
+  elMenu.classList.add('hidden');
+  elGarage.classList.add('hidden');
+  elHud.classList.add('hidden');
+  container.style.display = 'none';
+  openWorld.open();
+});
+
+window.addEventListener('beforeunload', () => {
+  openWorld.dispose();
+  engine.dispose();
+});
